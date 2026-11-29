@@ -1,0 +1,16 @@
+# 语料来源清单（只抓公开可访问页面，页数 <= 15，间隔 >= 1 秒）
+# 目的：用目标公司的公开文案做实验语料，让实验结果能和对方的技术讨论对接
+https://www.biteagle.xyz/
+https://www.biteagle.xyz/zh/careers/ai-application
+https://www.biteagle.xyz/zh/careers/backend
+https://www.biteagle.xyz/zh/careers/data
+https://www.biteagle.xyz/zh/careers/infrastructure
+https://www.biteagle.xyz/zh/careers/frontend
+https://www.biteagle.xyz/zh/careers/crawler
+https://www.biteagle.xyz/zh/careers/test
+
+# 背景语料：实验所用 embedding 模型的官方接口文档（真实 RAG 语料本就多源；同时为 S2 词汇鸿沟提供素材）
+https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-api
+
+# 公众号推文需手动保存为 md（公众号有反爬），存到 data/raw/biteagle_wechat.md
+# 提醒：抓下来的原文不要提交到公开仓库（.gitignore 已排除 data/raw/*）

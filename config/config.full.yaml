@@ -1,0 +1,81 @@
+# 完整版配置：5 组单变量消融（含 LLM 查询改写与重排）
+# 用法：python run.py run --config config/config.full.yaml
+# 注意：rewrite / full 两组会调用 LLM，产生额外费用（qwen-plus 逐题改写，约几毛钱量级）
+
+corpus_dir: data/raw
+queries_file: data/queries/queries.yaml
+output_dir: reports_full
+
+embedder:
+  provider: api
+  endpoint: https://dashscope.aliyuncs.com/compatible-mode/v1/embeddings
+  fallback_endpoint: ""
+  model: text-embedding-v4
+  dimensions: 1024
+  api_key_env: DASHSCOPE_API_KEY
+  batch_size: 10
+  timeout: 30
+
+llm:
+  provider: api
+  endpoint: https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
+  model: qwen-plus
+  api_key_env: DASHSCOPE_API_KEY
+  temperature: 0.0
+  max_tokens: 256
+  timeout: 30
+
+chunking:
+  fixed:
+    size: 512
+    overlap: 0
+  sentence:
+    target_size: 512
+  parent_child:
+    parent_size: 512
+    child_size: 128
+
+retrieval:
+  k: 3
+  rrf_k: 60
+
+variants:
+  - name: naive
+    chunking: fixed
+    rewrite: none
+    retrieval: vector
+    k: 3
+    rerank: none
+
+  - name: boundary
+    chunking: sentence
+    rewrite: none
+    retrieval: vector
+    k: 3
+    rerank: none
+
+  - name: rewrite
+    chunking: fixed
+    rewrite: llm
+    retrieval: vector
+    k: 3
+    rerank: none
+
+  - name: hybrid
+    chunking: fixed
+    rewrite: none
+    retrieval: hybrid
+    k: 3
+    rerank: none
+
+  - name: full
+    chunking: parent_child
+    rewrite: llm
+    retrieval: hybrid
+    k: 6
+    rerank: heuristic
+    rerank_keep: 3
+
+eval:
+  metrics: [recall_at_k, mrr, full_coverage]
+  scenarios: [S0_baseline, S1_boundary, S2_lexical_gap, S3_multihop]

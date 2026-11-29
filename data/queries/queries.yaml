@@ -1,0 +1,264 @@
+# 题集：27 题（S0×8 / S1×7 / S2×8 / S3×4）
+#
+# 出题规则（改题请遵守）：
+# 1. quote 必须是语料里的逐字片段，改一个字就会判为"未命中"——写完先跑
+#    python scripts/verify_queries.py --config config/config.yaml
+# 2. S0 用来证明管线本身没坏；S0 不中就不是 RAG 失效，是代码或配置有问题
+# 3. S1 的题必须落在真实切块腰斩点（用 python run.py build 打印的位置）
+# 4. S2 成对出现，v-a 术语版 / v-b 口语版，指同一事实，用来验证"词汇鸿沟"
+# 5. S3 至少 2 条 evidence，只统计全覆盖率（是否把多块都召回来）
+
+# ============ S0 基线：答案完整落在单块内，用词与原文一致 ============
+- id: q01
+  scenario: S0_baseline
+  question: "比特鹰 AI 应用开发工程师的月薪区间是多少？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "12–20K"
+  gold_facts: ["月薪 12–20K"]
+  note: "基线题：首页职位卡片原文"
+
+- id: q02
+  scenario: S0_baseline
+  question: "下午的工作时间是几点到几点？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "下午 14:00–19:00"
+  gold_facts: ["下午 14:00–19:00"]
+  note: "基线题：工作时间表原文"
+
+- id: q03
+  scenario: S0_baseline
+  question: "午休有多长时间？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "午休 11:45–14:00，共 2 小时 15 分钟"
+  gold_facts: ["午休 2 小时 15 分钟"]
+  note: "基线题：注意与 q10 区分，这题答案在单块内完整"
+
+- id: q04
+  scenario: S0_baseline
+  question: "福利里有没有住房相关的补贴？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "住房补贴"
+  gold_facts: ["有住房补贴"]
+  note: "基线题：福利清单原文"
+
+- id: q05
+  scenario: S0_baseline
+  question: "他们招人看不看学历？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "不看学历，看你能学多快、能解决多难的问题。"
+  gold_facts: ["不看学历，看学习能力与解决问题的速度"]
+  note: "基线题：首页 slogan 区原文"
+
+- id: q06
+  scenario: S0_baseline
+  question: "这家公司是哪一年成立的？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "成立于2021"
+  gold_facts: ["2021 年成立"]
+  note: "基线题"
+
+- id: q07
+  scenario: S0_baseline
+  question: "所有职位都在哪个城市办公？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "所有职位都在广州天河办公"
+  gold_facts: ["广州天河"]
+  note: "基线题"
+
+- id: q08
+  scenario: S0_baseline
+  question: "AI 应用开发岗对 Docker 的要求是什么？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "熟悉 Docker，能在容器化环境下开发和排查问题"
+  gold_facts: ["要求熟悉 Docker，能在容器化环境下开发和排查问题"]
+  note: "基线题：JD 必须项里描述完整的一条"
+
+# ============ S1 切块腰斩：答案句被 512 字定长切块从中间劈开 ============
+- id: q09
+  scenario: S1_boundary
+  question: "六条原则里「想清楚再干」的具体要求是什么？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "先理解问题、做好方案设计，再动手实现。"
+  gold_facts: ["先理解问题、做好方案设计，再动手实现"]
+  note: "腰斩点：「…再动手实」|「现。」，两块各只有半句"
+
+- id: q10
+  scenario: S1_boundary
+  question: "上午的上班时间是几点到几点？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "上午 08:30–11:45"
+  gold_facts: ["上午 08:30–11:45"]
+  note: "腰斩点：「08:30–11:4」|「5」，时间被切成两半，向量检索极易漏"
+
+- id: q11
+  scenario: S1_boundary
+  question: "上下文工程里决定放什么、放多少、怎么排之后，还要用什么手段提升回复相关性？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "并用向量检索提升回复相关性"
+  gold_facts: ["用向量检索提升回复相关性"]
+  note: "腰斩点：「…怎么排，并用」|「向量检索提升回复相关性」"
+
+- id: q12
+  scenario: S1_boundary
+  question: "数据库方面，这个岗位要求能独立完成哪些设计？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "能独立完成数据建模和事务、缓存设计"
+  gold_facts: ["独立完成数据建模、事务设计与缓存设计"]
+  note: "腰斩点：「…与 Redis，能独」|「立完成数据建模…」"
+
+- id: q13
+  scenario: S1_boundary
+  question: "后端工程师需要和哪些团队协作？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_backend
+      quote: "与产品、前端、AI、数据和基建团队协作"
+  gold_facts: ["与产品、前端、AI、数据、基建团队协作"]
+  note: "腰斩点：「…AI、数据和」|「基建团队协作…」"
+
+- id: q14
+  scenario: S1_boundary
+  question: "爬虫岗要求了解哪些常见的反爬策略？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_crawler
+      quote: "如 IP、频控、验证码、指纹和接口签名"
+  gold_facts: ["IP、频控、验证码、指纹、接口签名"]
+  note: "腰斩点：「…如 IP、频控」|「、验证码、指纹和接口签名」"
+
+- id: q15
+  scenario: S1_boundary
+  question: "数据岗要求用什么依据来定位问题？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_data
+      quote: "能根据日志、监控和数据结果定位问题"
+  gold_facts: ["根据日志、监控、数据结果定位问题"]
+  note: "腰斩点：「…监控和数据」|「结果定位问题」"
+
+# ============ S2 词汇鸿沟：同一事实，术语版 vs 口语版 ============
+- id: q16
+  scenario: S2_lexical_gap
+  question: "Agent 编排具体包括哪些环节？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "包括意图路由、工具调用和多步任务执行"
+  gold_facts: ["意图路由、工具调用、多步任务执行"]
+  note: "S2-A 术语版（与 q17 同一事实）"
+
+- id: q17
+  scenario: S2_lexical_gap
+  question: "用户随便说一句话，系统怎么判断该走哪条流程？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "包括意图路由、工具调用和多步任务执行"
+  gold_facts: ["意图路由决定走哪条流程"]
+  note: "S2-A 口语版：全文没有「判断/流程/该走哪条」这些词，只有「意图路由」"
+
+- id: q18
+  scenario: S2_lexical_gap
+  question: "流式响应链路需要处理哪些问题？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "维护流式响应链路，处理流式带来的一致性、持久化与异常问题"
+  gold_facts: ["一致性、持久化、异常"]
+  note: "S2-B 术语版（与 q19 同一事实）"
+
+- id: q19
+  scenario: S2_lexical_gap
+  question: "回答一个字一个字往外蹦的时候，容易出什么麻烦？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "维护流式响应链路，处理流式带来的一致性、持久化与异常问题"
+  gold_facts: ["流式输出会出现一致性、持久化与异常问题"]
+  note: "S2-B 口语版：用「一个字一个字往外蹦」表述流式，词面几乎不重合"
+
+- id: q20
+  scenario: S2_lexical_gap
+  question: "消息队列的「至少一次投递」和「幂等」分别是什么意思？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "理解至少一次投递与幂等"
+  gold_facts: ["至少一次投递需要配合幂等处理"]
+  note: "S2-C 术语版（与 q21 同一事实）"
+
+- id: q21
+  scenario: S2_lexical_gap
+  question: "同一条消息重复来了两遍，怎么保证不出错？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "理解至少一次投递与幂等"
+  gold_facts: ["靠幂等保证重复投递不出错"]
+  note: "S2-C 口语版：不出现「消息队列/投递/幂等」中的两个词"
+
+- id: q22
+  scenario: S2_lexical_gap
+  question: "朴素的「切块—Embedding—检索」流程为什么会失效？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "知道朴素的“切块—Embedding—检索”为什么会失效"
+  gold_facts: ["要能解释朴素 RAG 为何失效并提出改进方向"]
+  note: "S2-D 术语版：这是整份 JD 里最关键的第四条要求"
+
+- id: q23
+  scenario: S2_lexical_gap
+  question: "为什么把文档切碎、做成向量再搜，经常搜不到想要的东西？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "知道朴素的“切块—Embedding—检索”为什么会失效"
+  gold_facts: ["朴素切块+向量检索会失效"]
+  note: "S2-D 口语版：把「切块—Embedding—检索」换成日常说法"
+
+# ============ S3 多跳：答案分散在多块/多篇，只看全覆盖率 ============
+- id: q24
+  scenario: S3_multihop
+  question: "如果我投 AI 应用开发岗，月薪大概多少，在哪个城市上班？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "12–20K"
+    - doc: www_biteagle_xyz_index
+      quote: "所有职位都在广州天河办公"
+  gold_facts: ["12–20K", "广州天河"]
+  note: "多跳：薪资与地点在页面不同区块，k=3 时经常只召回其中一块"
+
+- id: q25
+  scenario: S3_multihop
+  question: "这个岗位对「懂 RAG 原理」和「模型会出错」这两件事分别提了什么要求？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "理解 RAG 与向量检索原理"
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "做好自动降级与容错"
+  gold_facts: ["懂 RAG 与向量检索原理", "做自动降级与容错"]
+  note: "多跳：同一 JD 里分属「知识要求」与「工程意识」两段"
+
+- id: q26
+  scenario: S3_multihop
+  question: "百炼的文本向量默认多少维、单次最多能传几条？"
+  gold_evidence:
+    - doc: help_aliyun_com_zh_model_studio_text_embedding_synchronous_api
+      quote: "默认值为1024"
+    - doc: help_aliyun_com_zh_model_studio_text_embedding_synchronous_api
+      quote: "最多支持 10 条"
+  gold_facts: ["默认 1024 维", "字符串列表最多 10 条"]
+  note: "多跳：维度与批次上限在同一篇文档的不同表格，跨块召回"
+
+- id: q27
+  scenario: S3_multihop
+  question: "他们怎么保证模型和 Prompt 改动是可衡量的，又靠什么意识来治理 LLM 的不确定性？"
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "让模型和 Prompt 的每次改动可量化、可回归"
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "有治理不确定性的工程意识，清楚 LLM 会失败"
+  gold_facts: ["建评估与可观测体系使改动可量化可回归", "承认 LLM 会失败并为此投入"]
+  note: "多跳：评估体系与工程意识分属两段，且都需要引用才能答全"

@@ -1,0 +1,18 @@
+# 抓取来的语料正文不要提交（版权）
+data/raw/*.md
+data/processed/
+config/config.yaml
+
+# 允许提交来源列表
+!data/raw/sources.txt
+
+reports/results.csv
+reports/report.md
+reports/cases/
+reports_full/
+data/queries/s1_candidates.yaml
+
+__pycache__/
+*.pyc
+.venv/
+.env

@@ -1,0 +1,71 @@
+# Query 集格式示例（复制为 queries.yaml 后按真实语料重写）
+#
+# 规则：
+# 1. 先读语料，再写问题。顺序反了会造出"语料里没答案"的假问题。
+# 2. gold_evidence.quote 必须是原文逐字片段（10-40 字），不要改写。
+# 3. scenario 只填四种：S0_baseline / S1_boundary / S2_lexical_gap / S3_multihop
+# 4. 配额建议：S0×8、S1×8、S2×8（含 4 组术语/口语配对）、S3×6
+
+- id: q01
+  scenario: S0_baseline
+  question: "AI 应用开发工程师的月薪区间是多少？"
+  gold_evidence:
+    - doc: biteagle_jd
+      quote: "12-20K"
+  gold_facts:
+    - "月薪 12-20K"
+  note: "基线题：用词与文档一致，答案在单块内"
+
+- id: q02
+  scenario: S0_baseline
+  question: "这个岗位要求熟悉什么数据库？"
+  gold_evidence:
+    - doc: biteagle_jd
+      quote: "熟悉 PostgreSQL（或同类关系库）与 Redis"
+  gold_facts:
+    - "PostgreSQL"
+    - "Redis"
+  note: "基线题"
+
+- id: q03
+  scenario: S1_boundary
+  question: "模型输出不稳定时他们怎么约束和验证？"
+  gold_evidence:
+    - doc: biteagle_wechat
+      quote: "模型输出不稳定，怎么约束和验证"
+  gold_facts:
+    - "需要约束和验证模型输出"
+  note: "该句恰好跨越 512 字切块边界，两块各残缺一半语义"
+
+- id: q04
+  scenario: S2_lexical_gap
+  question: "Agent 编排中的意图路由是怎么设计的？"
+  gold_evidence:
+    - doc: biteagle_jd
+      quote: "包括意图路由、工具调用和多步任务执行"
+  gold_facts:
+    - "意图路由属于 Agent 编排环节"
+  note: "S2 配对中的术语版（v-a）"
+
+- id: q05
+  scenario: S2_lexical_gap
+  question: "用户说的话它怎么知道该走哪条流程？"
+  gold_evidence:
+    - doc: biteagle_jd
+      quote: "包括意图路由、工具调用和多步任务执行"
+  gold_facts:
+    - "意图路由属于 Agent 编排环节"
+  note: "S2 配对中的口语版（v-b），与 q04 指同一事实"
+
+- id: q06
+  scenario: S3_multihop
+  question: "他们的设备维修智能体解决了什么问题，用了什么技术路线？"
+  gold_evidence:
+    - doc: biteagle_products
+      quote: "解决通用大模型听不懂、看不明、答不准的问题"
+    - doc: biteagle_products
+      quote: "多语种、专业资料、故障推理"
+  gold_facts:
+    - "解决通用大模型听不懂/看不明/答不准"
+    - "技术路线涉多语种、专业资料、故障推理"
+  note: "多跳题：需要同时召回'问题'与'技术'两个块，只看全覆盖率"

@@ -1,0 +1,90 @@
+# 朴素 RAG 失效实验 · 配置模板（最小版：3 组对照，不用 LLM）
+# 复制为 config.yaml 使用：cp config/config.example.yaml config/config.yaml
+# API Key 不要写在这里，写到项目根目录的 .env（见 .env.example）
+
+corpus_dir: data/raw
+queries_file: data/queries/queries.yaml
+output_dir: reports
+
+# ---------- Embedding：阿里云百炼 ----------
+# 官方文档（2026-11-22 逐页核对）：
+#   text-embedding-v4：默认 1024 维，可选 2048/1536/1024/768/512/256/128/64
+#   批次大小上限 10 条/次；单批最大 8192 Token
+#   价格 0.0005 元/千输入 Token（Batch 半价）
+#   免费额度：华北2（北京）地域 100 万 Token，开通后 90 天内有效；
+#            新加坡地域文档标注「无免费额度」→ 所以必须用北京地域
+#   领取前提：完成实名认证（未实名不发放免费额度）
+#   本实验全量语料约 1.05 万字 ≈ 7000 Token，三组索引 + 81 次查询
+#   合计约 5 万 Token 以内 → 100 万额度够跑十几轮，零成本
+# 端点为二选一（openai 兼容页原文：现有域名仍可正常使用）：
+#   A 经典网关 https://dashscope.aliyuncs.com/compatible-mode/v1/embeddings
+#   B 新版网关 https://<业务空间ID>.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings
+# 先跑 `python run.py check`，它会实测 A 和 fallback_endpoint 哪个通，别靠猜。
+embedder:
+  provider: api
+  endpoint: https://dashscope.aliyuncs.com/compatible-mode/v1/embeddings
+  fallback_endpoint: ""          # 可选：填另一个端点做自动回退
+  model: text-embedding-v4
+  dimensions: 1024
+  api_key_env: DASHSCOPE_API_KEY
+  batch_size: 10                 # 官方上限 10，别调大
+  timeout: 30
+
+# ---------- LLM：最小版不需要 ----------
+# 只有做 rewrite（查询改写）组时才改成 provider: api
+llm:
+  provider: null
+  endpoint: https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
+  model: qwen-plus
+  api_key_env: DASHSCOPE_API_KEY
+  temperature: 0.0
+  max_tokens: 256
+  timeout: 30
+
+# ---------- 切块 ----------
+chunking:
+  fixed:
+    size: 512
+    overlap: 0
+  sentence:
+    target_size: 512
+  parent_child:
+    parent_size: 512
+    child_size: 128
+
+# ---------- 检索 ----------
+retrieval:
+  k: 3
+  rrf_k: 60
+
+# ---------- 对照组：严格单变量 ----------
+# 最小版三组，只变一个因素：
+#   naive    → 固定切块 + 纯向量
+#   boundary → 只把切块换成按句边界（检验 H1）
+#   hybrid   → 只把检索换成 向量+BM25（检验 H2）
+variants:
+  - name: naive
+    chunking: fixed
+    rewrite: none
+    retrieval: vector
+    k: 3
+    rerank: none
+
+  - name: boundary
+    chunking: sentence
+    rewrite: none
+    retrieval: vector
+    k: 3
+    rerank: none
+
+  - name: hybrid
+    chunking: fixed
+    rewrite: none
+    retrieval: hybrid
+    k: 3
+    rerank: none
+
+# ---------- 评测 ----------
+eval:
+  metrics: [recall_at_k, mrr, full_coverage]
+  scenarios: [S0_baseline, S1_boundary, S2_lexical_gap, S3_multihop]

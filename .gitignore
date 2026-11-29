@@ -13,6 +13,7 @@ reports/demo_hash/
 reports_full/
 data/queries/s1_candidates.yaml
 config/config.demo.yaml
+run_demo.bat
 
 __pycache__/
 *.pyc

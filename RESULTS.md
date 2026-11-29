@@ -43,4 +43,4 @@ python run.py report --results reports/results.csv --out reports/report.md
 > 您好，我是广州应用科技学院计算机大三的学生（2028 届）。看了贵司 AI 应用开发工程师的 JD，第 4 条写「知道朴素的切块—Embedding—检索为什么会失效」，我就照着做了个实验：用你们官网的公开文案搭了个最朴素的 RAG，27 道题里 7 道答案正好跨在切块边界上，固定 512 切块全灭（0/7），只改成按句边界切块就命中 6/7；而只加 BM25 混合检索、不动切块，仍是 0/7。仓库在这：github.com/HSF-Star/rag-failure-lab
 > 我不是来投现在的岗位的（我 2028 届），想请教一个问题：你们线上主要踩的是切块粒度这类坑，还是 query 与文档表述差异这类坑？
 
-> 注：仓库链接需等 push 后生效；收件人称呼需按 BOSS 页面实际显示改（此前用的「周女士」未核实）。
+> 注：仓库链接已生效（github.com/HSF-Star/rag-failure-lab）；收件人称呼需按 BOSS 页面实际显示改（此前用的「周女士」未核实）。

@@ -9,8 +9,10 @@ config/config.yaml
 reports/results.csv
 reports/report.md
 reports/cases/
+reports/demo_hash/
 reports_full/
 data/queries/s1_candidates.yaml
+config/config.demo.yaml
 
 __pycache__/
 *.pyc

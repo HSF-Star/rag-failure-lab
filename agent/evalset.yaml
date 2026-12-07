@@ -1,0 +1,112 @@
+# RAG + Tool Calling Agent · 评估集（20 题）
+#
+# 对应比特鹰成长计划项目 2 的官方要求：「准备不少于 20 条测试问题用于评估效果」。
+# 引文均来自本项目 data/queries/queries.yaml，已跑过逐字校验，不是新编的。
+# 字段：
+#   expected_tool: search_docs / calculator / get_date / none
+#   gold_evidence: 仅 search_docs 题需要，quote 必须是语料逐字片段
+#   expected_answer: 仅 calculator 题需要
+- id: a01
+  question: "比特鹰 AI 应用开发工程师的月薪区间是多少？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "12–20K"
+- id: a02
+  question: "下午的工作时间是几点到几点？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "下午 14:00–19:00"
+- id: a03
+  question: "午休有多长时间？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "午休 11:45–14:00，共 2 小时 15 分钟"
+- id: a04
+  question: "他们招人看不看学历？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "不看学历，看你能学多快、能解决多难的问题。"
+- id: a05
+  question: "这家公司是哪一年成立的？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "成立于2021"
+- id: a06
+  question: "所有职位都在哪个城市办公？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "所有职位都在广州天河办公"
+- id: a07
+  question: "AI 应用开发岗对 Docker 的要求是什么？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "熟悉 Docker，能在容器化环境下开发和排查问题"
+- id: a08
+  question: "六条原则里「想清楚再干」的具体要求是什么？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "先理解问题、做好方案设计，再动手实现。"
+- id: a09
+  question: "上午的上班时间是几点到几点？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_index
+      quote: "上午 08:30–11:45"
+- id: a10
+  question: "数据库方面，这个岗位要求能独立完成哪些设计？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "能独立完成数据建模和事务、缓存设计"
+- id: a11
+  question: "后端工程师需要和哪些团队协作？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_backend
+      quote: "与产品、前端、AI、数据和基建团队协作"
+- id: a12
+  question: "Agent 编排具体包括哪些环节？"
+  expected_tool: search_docs
+  gold_evidence:
+    - doc: www_biteagle_xyz_zh_careers_ai_application
+      quote: "包括意图路由、工具调用和多步任务执行"
+- id: a13
+  question: "计算 12 乘以 20 等于多少？"
+  expected_tool: calculator
+  expected_answer: "240"
+- id: a14
+  question: "512 加 128 是多少？"
+  expected_tool: calculator
+  expected_answer: "640"
+- id: a15
+  question: "20 减 7 等于几？"
+  expected_tool: calculator
+  expected_answer: "13"
+- id: a16
+  question: "计算 27 除以 3 等于多少？"
+  expected_tool: calculator
+  expected_answer: "9"
+- id: a17
+  question: "算一下 8 乘以 8"
+  expected_tool: calculator
+  expected_answer: "64"
+- id: a18
+  question: "今天是几号？"
+  expected_tool: get_date
+  expected_format: "YYYY-MM-DD"
+- id: a19
+  question: "今天星期几？"
+  expected_tool: get_date
+  expected_format: "weekday"
+- id: a20
+  question: "现在是什么日期？"
+  expected_tool: get_date
+  expected_format: "YYYY-MM-DD"

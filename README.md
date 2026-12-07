@@ -10,14 +10,16 @@
 
 ---
 
-## 一、当前状态（2026-11-22）
+## 一、当前状态（2026-12-07）
 
 | 项 | 状态 |
 |---|---|
-| 语料 | 已抓取 9 篇 / 10446 汉字（比特鹰官网 8 页占 65.7%，阿里云 embedding 文档 1 篇作背景语料） |
+| 语料 | 9 篇 / 约 3.5 万汉字（比特鹰官网 8 页 + 阿里云 embedding 文档 1 篇） |
 | 题集 | 27 题：S0×8、S1×7、S2×8、S3×4，**全部通过逐字引文校验** |
-| 对照组 | 最小版 3 组（naive / boundary / hybrid），已用 hash 向量跑通全链路 |
-| 待补 | 阿里云百炼 API Key（写入 `.env`），换真实 embedding 后重跑出正式数字 |
+| 对照组 | 最小版 3 组（naive / boundary / hybrid），已用真实 `text-embedding-v4` 跑出正式数字，见 `RESULTS.md` |
+| 真实结果 | naive 44.44% / boundary 59.26% / hybrid 51.85%；S1 腰斩题 0/7 → 6/7 → 0/7 |
+| Agent 层 | `agent/` 子目录：RAG + Tool Calling Agent（3 工具 + 20 题评估集 + 失败分析），见 `agent/README.md` |
+| 在线仓库 | `https://github.com/HSF-Star/rag-failure-lab`（公开，正文与密钥不入库） |
 
 ---
 
@@ -98,6 +100,12 @@ rag-failure-lab/
 │   ├── fetch_corpus.py         # 礼貌抓取
 │   ├── make_queries.py         # 腰斩点 → S1 候选题骨架
 │   └── verify_queries.py       # 引文逐字校验
+├── agent/                      # 项目 2：RAG + Tool Calling Agent
+│   ├── tools.py                # 3 个工具（search_docs / calculator / get_date）
+│   ├── router.py               # 规则式路由（工具名 + 判断理由）
+│   ├── evalset.yaml            # 20 题评估集
+│   ├── run_agent.py            # 一键评估，出 reports/agent/
+│   └── README.md               # 结果数字与验收对照
 ├── tests/test_chunking.py
 └── reports/                    # 输出
 ```
